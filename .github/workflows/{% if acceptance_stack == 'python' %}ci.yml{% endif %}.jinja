@@ -3,14 +3,25 @@
 # read-only token, no secrets.
 # A project with a database adds a `services:` block (for example postgres) to
 # the jobs that need it, and its address under `env:`.
+#
+# CI runs once per pull request, when it is ready; a push runs nothing. While
+# building, the checks run locally (the change-modes skill, § Git).
+# - A pull request opened as a draft is pushed to freely: no run.
+# - Marking it ready ("Ready for review"), or opening it ready, runs CI once.
+# - After a failed run, push the fix and add the label `run-ci` to run it again
+#   (remove and add it for each further run). Other labels run nothing.
+# - Every Monday night, main gets the whole of it.
+# workflow_dispatch runs it by hand, to debug CI.
 name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    types: [opened, reopened, ready_for_review, labeled]
+  schedule:
+    - cron: "23 2 * * 1" # Mondays, 02:23 UTC
+  workflow_dispatch:
 
-# A newer push cancels the older run on the same branch.
+# A newer run on the same pull request cancels the older one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
@@ -22,10 +33,24 @@ env:
   FORCE_COLOR: "1"
 
 jobs:
+  # Decides whether this event runs CI: a pull request that is not a draft, or
+  # the label `run-ci`. Every other job needs it, so they are all skipped when it is.
+  gate:
+    name: Gate
+    if: >-
+      github.event_name != 'pull_request'
+      || (github.event.action == 'labeled' && github.event.label.name == 'run-ci')
+      || (github.event.action != 'labeled' && !github.event.pull_request.draft)
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "CI runs for this event."
+
   # Format, lint (with the maintainable-code rules in pyproject.toml), types,
   # unused code and unused dependencies.
   checks:
     name: Checks
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -46,6 +71,7 @@ jobs:
   # The inner tests, with the coverage threshold set in pyproject.toml (100%).
   tests:
     name: Tests
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -63,6 +89,7 @@ jobs:
   # screenshots and traces kept for download.
   acceptance:
     name: Acceptance
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -93,6 +120,7 @@ jobs:
   # The specs are valid OpenSpec, and every scenario extracts.
   specs:
     name: Specs
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -117,6 +145,7 @@ jobs:
   # Known vulnerabilities in the locked dependencies (change-modes § Defaults).
   audit:
     name: Dependency audit
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

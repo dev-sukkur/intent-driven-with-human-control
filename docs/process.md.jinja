@@ -18,7 +18,7 @@ rules themselves are in [`AGENTS.md`](../AGENTS.md) and the skills under
 | 5 | Planning (OpenSpec) | Proposal (why, what), specs with Gherkin scenarios that run as acceptance tests, design and ADRs (how), tasks | Build session | BA, test lead, architect, tech lead | **Owner:** proposal, specs, ADRs. **Developer:** design, tasks |
 | 6 | Draft pull request | One PR per change, opened when the planning is approved | Build session | Tech lead | — |
 | 7 | Build (outside-in TDD) | Failing acceptance scenarios first, then unit tests and code until they pass: red, green, refactor | `senior-qa`, `senior-dev`, or the developer | QA automation, developer | — in autopilot |
-| 8 | Continuous integration | Lint, types, unit and acceptance tests, spec validation, dependency audit, at two or three agreed push points | CI | DevOps | — |
+| 8 | Continuous integration | Lint, types, unit and acceptance tests, spec validation, dependency audit, locally while building and once in CI, when the PR is marked ready | CI | DevOps | — |
 | 9 | Verification | For UI: an independent verifier checks the real pages at {{ ui_verifier_width }} px against the issue's checklist. A code review by a different model covers security, permissions, data, server logic. Findings sorted into three levels; at most three rounds | Verifier, reviewer | QA tester, peer and security reviewer | Adversarial review only if the owner agrees |
 | 10 | Demo | Review videos of the working flow, in journey order | Build session | Sprint review | **Owner:** watches them |
 | 11 | Close the specs | `openspec verify`, then archive: the change's specs join `openspec/specs/`, the living description of the product | Build session | Technical writer | — |
