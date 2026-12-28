@@ -41,9 +41,9 @@
           {
             "type": "command",
 {%- if acceptance_stack == 'python' %}
-            "command": "uv run --no-project python .claude/hooks/format_edited_file.py"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && uv run --no-project python .claude/hooks/format_edited_file.py"
 {%- else %}
-            "command": "node .claude/hooks/format-edited-file.mjs"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && node .claude/hooks/format-edited-file.mjs"
 {%- endif %}
           }
         ]
