@@ -21,9 +21,12 @@ on:
     - cron: "23 2 * * 1" # Mondays, 02:23 UTC
   workflow_dispatch:
 
-# A newer run on the same pull request cancels the older one.
+# A newer run on the same pull request cancels the older one. A label other than
+# `run-ci` runs nothing, so its event gets a group of its own and cancels nothing.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: >-
+    ${{ github.workflow }}-${{ github.head_ref || github.ref }}-${{
+    github.event.action == 'labeled' && github.event.label.name != 'run-ci' && github.run_id || 'ci' }}
   cancel-in-progress: true
 
 permissions:
